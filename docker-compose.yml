@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: rpg_postgres
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  bot:
+    build: .
+    container_name: dark_fantasy_bot
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - ./assets:/app/assets
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pg_data:
